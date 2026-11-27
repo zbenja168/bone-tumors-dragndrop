@@ -1,5 +1,6 @@
 """Build index.html for the Bone Tumors drag-and-drop (from the student's bone tumor table).
-Run: py _build.py   (injects the Active Transport badge from ../msk-labeler/_badge.html)."""
+Run: py _build.py   (then applies the shared Primary Active Transport header/styles
+via ../_shared/sync_static.py; the corner badge and promo card come from at-header.js)."""
 import html, io, json, os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -71,9 +72,14 @@ ROWS = [
      "tx": "Localized disease treated with curettage or topical/intralesional steroid therapy; multiple bone involvement or multisystem/systemic disease requires systemic treatment"},
 ]
 
-badge = io.open(os.path.join(HERE, "..", "msk-labeler", "_badge.html"), encoding="utf-8").read()
 page = io.open(os.path.join(HERE, "_template.html"), encoding="utf-8").read()
 page = page.replace("/*DATA*/", "const COLS = " + json.dumps(COLS) + ";\nconst ROWS = " + json.dumps(ROWS, ensure_ascii=False) + ";")
-page = page.replace("<!--BADGE-->", badge)
+page = page.replace("<!--BADGE-->", "")
 io.open(os.path.join(HERE, "index.html"), "w", encoding="utf-8").write(page)
 print("built index.html:", len(ROWS), "tumors,", sum(1 for r in ROWS for k, _ in COLS if r[k]), "cards")
+
+# Primary Active Transport shared header/styles (C:/study-tools/_shared/STYLE_SPEC.md).
+import subprocess, sys  # noqa: E402
+_sync = os.path.join(HERE, "..", "_shared", "sync_static.py")
+if os.path.exists(_sync):
+    subprocess.run([sys.executable, _sync, HERE], check=True)
